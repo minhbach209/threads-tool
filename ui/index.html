@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thread Video Studio</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel-2: #1a2130;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-2: #ec4899;
+    --cyan: #06b6d4;
+    --success: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 13px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    font-size: 16.5px;
+    margin-right: 6px;
+  }
+  .logo-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+  .url-bar {
+    flex: 1;
+    min-width: 280px;
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .url-bar input[type="text"] { flex: 1; }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.08s;
+  }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+  .btn-secondary {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-save {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 445px;
+    gap: 18px;
+    padding: 18px 20px 28px;
+    flex: 1;
+    max-width: 1580px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 1080px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .card-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  .section-title h2 {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 100px; }
+  .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  textarea { resize: vertical; line-height: 1.5; }
+  .sub-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sub-box-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .ocr-textarea {
+    width: 100%;
+    min-height: 78px;
+    font-size: 13px;
+    padding: 8px 10px;
+    line-height: 1.45;
+    border-radius: 10px;
+  }
+  details.acc {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  details.acc summary {
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc summary::after {
+    content: "▾";
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+  details.acc[open] summary::after { transform: rotate(180deg); }
+  details.acc .acc-body {
+    padding: 0 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .media-item {
+    position: relative;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    aspect-ratio: 4/3;
+    cursor: pointer;
+  }
+  .media-item.selected { border-color: var(--accent); }
+  .media-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media-check {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: rgba(11, 14, 20, 0.85);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .comment-list { display: flex; flex-direction: column; gap: 11px; }
+  .comment-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: opacity 0.15s;
+  }
+  .comment-card.subreply {
+    margin-left: 26px;
+    border-left: 3px solid var(--cyan);
+  }
+  .comment-card.disabled { opacity: 0.45; }
+  .comment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill-sub {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(6, 182, 212, 0.18);
+    color: #67e8f9;
+    font-weight: 700;
+  }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .logo-preview {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: none;
+  }
+
+  .progress-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .progress-wrap.active { display: flex; }
+  .bar-bg {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s;
+  }
+  .status-msg { font-size: 12px; color: var(--muted); }
+
+  .video-box {
+    width: 100%;
+    aspect-ratio: 9/16;
+    max-height: 460px;
+    background: #05070b;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .video-box video { width: 100%; height: 100%; object-fit: contain; }
+  .empty-hint {
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .history-item:hover { border-color: var(--accent); }
+  .history-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 50;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    display: none;
+  }
+  .gh-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .gh-link:hover { border-color: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">🎬</div>
+    <span>Thread Video Studio</span>
+  </div>
+  <div class="url-bar">
+    <input id="urlInput" type="text" placeholder="Dán link bài Threads hoặc Reddit vào đây..." />
+    <select id="maxCommentsInput" title="Số lượng bình luận + trả lời tối đa" style="width:96px;">
+      <option value="8">8 BL</option>
+      <option value="12" selected>12 BL</option>
+      <option value="18">18 BL</option>
+      <option value="25">25 BL</option>
+    </select>
+    <button id="fetchBtn" class="btn-primary">Lấy bài & Bình luận</button>
+    <button id="sampleBtn" class="btn-secondary" title="Tải bài mẫu để chỉnh sửa & test nhanh">Bài mẫu</button>
+  </div>
+  <button id="installDepsBtn" class="btn-secondary" title="Tự động cài đặt toàn bộ gói cần thiết (cho người lười cài)">📦 Cài gói</button>
+  <button id="loginBtn" class="btn-secondary">Đăng nhập Threads</button>
+  <button id="openOutBtn" class="btn-secondary">Mở Output</button>
+  <a class="gh-link" href="https://github.com/minhbach209" target="_blank" rel="noopener noreferrer" title="GitHub tác giả">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.01c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+    <span>minhbach209</span>
+  </a>
+</header>
+
+<main>
+  <!-- CỘT TRÁI: CHỈNH SỬA BÀI VIẾT & BÌNH LUẬN -->
+  <div class="stack">
+    <div class="card-panel">
+      <div class="section-title">
+        <h2>📝 Nội dung bài Thread chính</h2>
+        <span id="platformTag" style="font-size:12px;color:var(--muted);">Chưa có bài</span>
+      </div>
+      <div class="stack" style="gap:11px;">
+        <div class="row">
+          <div class="field">
+            <label>Tên hiển thị</label>
+            <input id="postDisplayName" type="text" placeholder="VD: Minh Developer" />
+          </div>
+          <div class="field">
+            <label>Username (@)</label>
+            <input id="postAuthor" type="text" placeholder="VD: minh.dev" />
+          </div>
+          <div class="field" style="max-width:110px;">
+            <label>Lượt thích</label>
+            <input id="postLikes" type="number" min="0" value="0" />
+          </div>
+          <div class="field" style="max-width:95px;">
+            <label>Tích xanh</label>
+            <label class="toggle-label" style="height:36px;">
+              <input id="postVerified" type="checkbox" /> Có
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row" style="justify-content:space-between;">
+            <label>Lời bài viết (hiển thị trên card)</label>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn-secondary btn-sm" onclick="autoTranslatePost()">✨ Dịch teencode</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="togglePostSpoken()">🤖 Xem/Sửa lời AI đọc</button>
+            </div>
+          </div>
+          <textarea id="postText" rows="3" placeholder="Dán link ở trên rồi bấm 'Lấy bài & Bình luận', hoặc tự nhập nội dung tại đây..."></textarea>
+        </div>
+
+        <div id="postSpokenWrap" class="sub-box" style="display:none;border-color:rgba(99,102,241,0.4);">
+          <div class="sub-box-title">
+            <span style="color:#a5b4fc;">🤖 Đoạn AI sẽ đọc thành tiếng (không hiện lên card)</span>
+          </div>
+          <textarea id="postSpokenText" rows="3" placeholder="VD: 'm ơi' -> 'mày ơi', '41m' -> 'bốn mươi mốt mét'..."></textarea>
+        </div>
+
+        <div id="postMediaSection" style="display:none;">
+          <label style="font-size:11.5px;color:var(--muted);font-weight:600;">Ảnh đính kèm của bài (bấm để chọn/bỏ ảnh đưa vào video)</label>
+          <div id="postMediaGrid" class="media-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <div class="section-title">
+        <h2>💬 Bình luận hot & Trả lời bình luận (<span id="commentCount">0</span>)</h2>
+        <button id="addCommentBtn" class="btn-secondary btn-sm">+ Thêm bình luận</button>
+      </div>
+      <div id="commentList" class="comment-list">
+        <div class="empty-hint">
+          Chưa có bình luận nào. Dán link bài Thread ở thanh trên và bấm <b>Lấy bài & Bình luận</b>, hoặc bấm <b>+ Thêm bình luận</b> để tự nhập.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CỘT PHẢI: CÀI ĐẶT GỌN GÀNG & XEM TRƯỚC VIDEO -->
+  <div class="stack">
+    <div class="card-panel stack" style="gap:10px;">
+      <div class="section-title" style="margin-bottom:0;">
+        <h2>⚙️ Bảng điều khiển Studio</h2>
+        <button id="savePrefsBtn" class="btn-save btn-sm" title="Lưu toàn bộ cài đặt, Cre, Logo, Outro cho các lần sau">💾 Lưu cài đặt</button>
+      </div>
+
+      <!-- 1. GIỌNG ĐỌC & LỜI DẪN (MỞ MẶC ĐỊNH) -->
+      <details class="acc" open>
+        <summary><span>🎙️ Giọng đọc & Lời dẫn</span></summary>
+        <div class="acc-body">
+          <div class="row">
+            <div class="field">
+              <label>Giọng Bài chính</label>
+              <select id="postVoice">
+                <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+                <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+                <option value="gtts">Bà Google (gTTS)</option>
+              </select>
+            </div>
+            <div class="field" style="max-width:98px;">
+              <label>Tốc độ (%)</label>
+              <input id="postRatePct" type="number" min="-35" max="60" step="1" value="8" />
+            </div>
+            <div class="field">
+              <label>Giọng Bình luận</label>
+              <select id="commentVoice">
+                <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+                <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+                <option value="gtts">Bà Google (gTTS)</option>
+              </select>
+            </div>
+            <div class="field" style="max-width:98px;">
+              <label>Tốc độ (%)</label>
+              <input id="commentRatePct" type="number" min="-35" max="60" step="1" value="10" />
+            </div>
+          </div>
+
+          <label class="toggle-label">
+            <input id="announceLabelCheck" type="checkbox" checked />
+            Đọc từ "Bình luận nổi bật" / "Trả lời"
+          </label>
+          <label class="toggle-label">
+            <input id="announceAuthorCheck" type="checkbox" checked />
+            Đọc tên người bình luận / trả lời
+          </label>
+          <div id="announcePreview" style="font-size:11.5px;color:#a5b4fc;line-height:1.4;"></div>
+          <div id="announceTemplatesBox" class="row">
+            <div class="field">
+              <label>Mẫu bình luận ({author})</label>
+              <input id="commentIntroTpl" type="text" value="Bình luận nổi bật từ {author}:" />
+            </div>
+            <div class="field">
+              <label>Mẫu trả lời ({author}, {reply_to})</label>
+              <input id="subreplyIntroTpl" type="text" value="{author} trả lời {reply_to}:" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 2. GIAO DIỆN, ẢNH & CHỐNG LAG -->
+      <details class="acc">
+        <summary><span>🎛️ Giao diện, Ảnh, OCR & Chống lag</span></summary>
+        <div class="acc-body">
+          <div class="row">
+            <div class="field">
+              <label>Chế độ xuất (chống lag)</label>
+              <select id="renderPreset">
+                <option value="fast_720p">Nhanh & Nhẹ máy (720p)</option>
+                <option value="balanced_1080p" selected>Chuẩn TikTok (1080p)</option>
+                <option value="high_1080p">Nét tối đa (1080p • CRF 18)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Giao diện Card</label>
+              <select id="themeSelect">
+                <option value="dark">Card Tối (Dark)</option>
+                <option value="light">Card Sáng (Light)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Vị trí Card</label>
+              <select id="cardPosition">
+                <option value="center_up" selected>Hơi cao (né phụ đề)</option>
+                <option value="center">Chính giữa</option>
+                <option value="top">Phía trên</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Kiểu phụ đề</label>
+              <select id="subtitleStyle">
+                <option value="white_bold" selected>Trắng viền đen</option>
+                <option value="yellow_tiktok">Vàng TikTok</option>
+                <option value="compact">Chữ nhỏ gọn</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Độ tối nền (<span id="bgDimLabel">35%</span>)</label>
+              <input id="bgDim" type="range" min="0" max="75" value="35" style="width:100%;" />
+            </div>
+            <div class="field">
+              <label>Hiển thị ảnh (s) [0=theo giọng]</label>
+              <input id="minImageSec" type="number" min="0" max="30" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label>Nghỉ đoạn (s)</label>
+              <input id="segmentGapSec" type="number" min="0.05" max="3" step="0.05" value="0.28" />
+            </div>
+          </div>
+          <div class="row" style="gap:14px;">
+            <label class="toggle-label"><input id="subtitlesCheck" type="checkbox" checked /> Hiện phụ đề</label>
+            <label class="toggle-label"><input id="sfxEnabledCheck" type="checkbox" checked /> Tiếng "pop" chuyển cảnh</label>
+          </div>
+          <label class="toggle-label">
+            <input id="showImageInfoCheck" type="checkbox" checked />
+            Hiện tên, chữ & lượt tim kèm ảnh trên card
+          </label>
+          <label class="toggle-label">
+            <input id="readImageCommentCheck" type="checkbox" checked />
+            Đọc nội dung chữ của bình luận có ảnh
+          </label>
+          <div class="field">
+            <label>Gemini API Key (tuỳ chọn — quét chữ ảnh tiếng Việt chuẩn 100%)</label>
+            <input id="geminiApiKey" type="password" placeholder="Để trống sẽ dùng OCR mặc định của Windows..." />
+          </div>
+        </div>
+      </details>
+
+      <!-- 3. VIDEO NỀN & NHẠC NỀN -->
+      <details class="acc">
+        <summary><span>🎥 Video nền & 🎵 Nhạc nền</span></summary>
+        <div class="acc-body">
+          <div class="row" style="justify-content:space-between;">
+            <span style="font-size:12px;font-weight:700;">Video nền (9:16)</span>
+            <input id="bgUploadInput" type="file" accept=".mp4,.mov,.mkv,.webm" style="display:none;" />
+            <button id="bgUploadBtn" class="btn-secondary btn-sm">Upload .mp4</button>
+          </div>
+          <select id="bgMode">
+            <option value="random">Ngẫu nhiên từ backgrounds/</option>
+            <option value="none">Nền tối tối giản (không video)</option>
+          </select>
+          <div class="time-grid">
+            <div class="field">
+              <label>Cắt từ (s gốc)</label>
+              <input id="bgSourceStart" type="number" min="0" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label>Hiện từ (s clip)</label>
+              <input id="bgClipStart" type="number" min="0" step="0.5" placeholder="Đầu clip" />
+            </div>
+            <div class="field">
+              <label>Đến (s clip)</label>
+              <input id="bgClipEnd" type="number" min="0" step="0.5" placeholder="Hết clip" />
+            </div>
+          </div>
+
+          <div class="row" style="justify-content:space-between;margin-top:4px;">
+            <span style="font-size:12px;font-weight:700;">Nhạc nền (<span id="musicVolLabel">10%</span>)</span>
+            <input id="musicUploadInput" type="file" accept=".mp3,.wav,.m4a" style="display:none;" />
+            <button id="musicUploadBtn" class="btn-secondary btn-sm">Upload .mp3</button>
+          </div>
+          <select id="musicMode">
+            <option value="random">Ngẫu nhiên từ music/</option>
+            <option value="none">Không dùng nhạc nền</option>
+          </select>
+          <input id="musicVol" type="range" min="0" max="35" value="10" style="width:100%;" />
+          <div class="time-grid">
+            <div class="field">
+              <label>Cắt từ (s nhạc)</label>
+              <input id="musicSourceStart" type="number" min="0" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label>Phát từ (s clip)</label>
+              <input id="musicClipStart" type="number" min="0" step="0.5" placeholder="Đầu clip" />
+            </div>
+            <div class="field">
+              <label>Đến (s clip)</label>
+              <input id="musicClipEnd" type="number" min="0" step="0.5" placeholder="Hết clip" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 4. TAG CRE, LOGO & OUTRO -->
+      <details class="acc">
+        <summary><span>🏷️ Tag Cre, Logo & Outro cuối clip</span></summary>
+        <div class="acc-body">
+          <div class="row">
+            <div class="field">
+              <label>Tag người làm (Cre)</label>
+              <input id="creatorTag" type="text" placeholder="VD: @kenhcua_ban" />
+            </div>
+            <div class="field">
+              <label>Logo</label>
+              <div class="row" style="gap:6px;">
+                <img id="logoPreview" class="logo-preview" alt="Logo" />
+                <select id="logoFile" style="flex:1;min-width:85px;">
+                  <option value="">Không dùng</option>
+                </select>
+                <input id="logoUploadInput" type="file" accept=".png,.jpg,.jpeg,.webp" style="display:none;" />
+                <button id="logoUploadBtn" class="btn-secondary btn-sm">Up</button>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <label class="toggle-label">
+              <input id="showWatermark" type="checkbox" /> Hiện Tag & Logo góc
+            </label>
+            <select id="watermarkCorner" style="width:145px;padding:6px 9px;font-size:12.5px;">
+              <option value="top-right">Góc trên phải</option>
+              <option value="top-left">Góc trên trái</option>
+              <option value="bottom-left">Góc dưới trái</option>
+              <option value="bottom-right">Góc dưới phải</option>
+            </select>
+          </div>
+          <label class="toggle-label">
+            <input id="outroEnabled" type="checkbox" /> Thêm thẻ Cre + lời đọc cuối clip (Outro)
+          </label>
+          <div class="field">
+            <label>Lời kêu gọi cuối clip</label>
+            <textarea id="outroText" rows="2" placeholder="VD: Mọi người thấy hay cho mình xin 1 follow và 1 tim nhé!"></textarea>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Giọng Outro</label>
+              <select id="outroVoice">
+                <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+                <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+                <option value="gtts">Bà Google (gTTS)</option>
+              </select>
+            </div>
+            <div class="field" style="max-width:105px;">
+              <label>Tốc độ (%)</label>
+              <input id="outroRatePct" type="number" min="-35" max="60" step="1" value="8" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <button id="renderBtn" class="btn-primary" style="padding:12px 16px;font-size:15px;">
+        🎬 Tạo Video 9:16
+      </button>
+
+      <div id="progressWrap" class="progress-wrap">
+        <div class="bar-bg"><div id="barFill" class="bar-fill"></div></div>
+        <div id="statusMsg" class="status-msg">Đang xử lý...</div>
+      </div>
+    </div>
+
+    <!-- XEM TRƯỚC VIDEO -->
+    <div class="card-panel stack" style="gap:10px;">
+      <div class="section-title" style="margin-bottom:0;">
+        <h2>📱 Xem trước Video</h2>
+        <a id="downloadLink" href="#" download style="display:none;color:#a5b4fc;font-size:12.5px;font-weight:600;text-decoration:none;">⬇ Tải MP4</a>
+      </div>
+      <div id="videoBox" class="video-box">
+        <div class="empty-hint">Video 9:16 sau khi render sẽ phát trực tiếp tại đây để bạn kiểm tra trước khi đăng.</div>
+      </div>
+      <div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:6px;">Video đã tạo gần đây</div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const state = {
+  platform: "threads",
+  post_id: "custom",
+  url: "",
+  avatar_url: "",
+  avatar_path: null,
+  replies_count: 0,
+  media: [],
+  comments: [],
+};
+
+const el = (id) => document.getElementById(id);
+
+function showToast(msg) {
+  const t = el("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function optNum(id) {
+  const raw = el(id).value.trim();
+  if (raw === "") return null;
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+function updateLogoPreview() {
+  const f = el("logoFile").value;
+  const img = el("logoPreview");
+  if (f) {
+    img.src = "/logos/" + encodeURIComponent(f);
+    img.style.display = "block";
+  } else {
+    img.style.display = "none";
+  }
+}
+
+function renderMediaCardHtml(m, onToggleFn, onOcrToggleFn, onOcrScanFn, onOcrTextFn, labelPrefix) {
+  const showOcrBox = !!(m.read_ocr || (m.ocr_text && m.ocr_text.trim()));
+  return `
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div class="media-item ${m.enabled ? "selected" : ""}" onclick="${onToggleFn}">
+        <img src="${escapeHtml(m.preview_url || m.url)}" alt="${labelPrefix}" />
+        <div class="media-check">
+          <input type="checkbox" ${m.enabled ? "checked" : ""} onclick="event.stopPropagation(); ${onToggleFn}" />
+          <span>${labelPrefix}</span>
+        </div>
+        <div style="position:absolute;bottom:6px;left:6px;right:6px;display:flex;justify-content:space-between;align-items:center;gap:4px;" onclick="event.stopPropagation()">
+          <label class="media-check" style="position:static;font-size:10.5px;padding:3px 7px;">
+            <input type="checkbox" ${m.read_ocr ? "checked" : ""} onchange="${onOcrToggleFn}" />
+            <span>Đọc chữ ảnh</span>
+          </label>
+          <button type="button" class="btn-secondary btn-sm" style="padding:3px 7px;font-size:10.5px;background:rgba(15,23,42,0.9);" onclick="${onOcrScanFn}">🔍 Quét</button>
+        </div>
+      </div>
+      ${showOcrBox ? `
+        <textarea class="ocr-textarea" rows="3" placeholder="Nhập hoặc chỉnh chữ trong ảnh để AI đọc..." oninput="${onOcrTextFn}">${escapeHtml(m.ocr_text || "")}</textarea>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderMediaGrid() {
+  const sec = el("postMediaSection");
+  const grid = el("postMediaGrid");
+  if (!state.media.length) {
+    sec.style.display = "none";
+    grid.innerHTML = "";
+    return;
+  }
+  sec.style.display = "block";
+  grid.innerHTML = state.media.map((m, idx) =>
+    renderMediaCardHtml(
+      m,
+      `togglePostMedia(${idx})`,
+      `togglePostOcr(${idx}, this.checked)`,
+      `scanPostOcr(${idx})`,
+      `updatePostOcrText(${idx}, this.value)`,
+      `Ảnh ${idx + 1}`
+    )
+  ).join("");
+}
+
+window.togglePostMedia = (idx) => {
+  state.media[idx].enabled = !state.media[idx].enabled;
+  renderMediaGrid();
+};
+window.togglePostOcr = (idx, checked) => {
+  state.media[idx].read_ocr = checked;
+  renderMediaGrid();
+};
+window.updatePostOcrText = (idx, val) => {
+  state.media[idx].ocr_text = val;
+};
+window.scanPostOcr = async (idx) => {
+  await runOcrForItem(state.media[idx], renderMediaGrid);
+};
+
+window.toggleCommentMedia = (cIdx, mIdx) => {
+  state.comments[cIdx].media[mIdx].enabled = !state.comments[cIdx].media[mIdx].enabled;
+  renderComments();
+};
+window.toggleCommentOcr = (cIdx, mIdx, checked) => {
+  state.comments[cIdx].media[mIdx].read_ocr = checked;
+  renderComments();
+};
+window.updateCommentOcrText = (cIdx, mIdx, val) => {
+  state.comments[cIdx].media[mIdx].ocr_text = val;
+};
+window.scanCommentOcr = async (cIdx, mIdx) => {
+  await runOcrForItem(state.comments[cIdx].media[mIdx], renderComments);
+};
+
+async function runOcrForItem(mediaItem, rerenderFn) {
+  if (!mediaItem.local_path) {
+    showToast("Ảnh này chưa có file trên máy để quét chữ.");
+    return;
+  }
+  showToast("🔍 Đang quét chữ trong ảnh...");
+  try {
+    const res = await fetch("/api/ocr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        local_path: mediaItem.local_path,
+        gemini_api_key: el("geminiApiKey").value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Không quét được");
+    mediaItem.ocr_text = data.text || "";
+    mediaItem.read_ocr = !!mediaItem.ocr_text;
+    rerenderFn();
+    showToast(mediaItem.ocr_text ? "✓ Đã đọc chữ trong ảnh!" : "Không thấy chữ rõ trong ảnh, bạn có thể tự nhập.");
+  } catch (err) {
+    showToast("Lỗi OCR: " + err.message);
+  }
+}
+
+function renderComments() {
+  const list = el("commentList");
+  const enabledCount = state.comments.filter(c => c.enabled && (c.text.trim() || (c.media || []).some(m => m.enabled))).length;
+  el("commentCount").textContent = `${enabledCount}/${state.comments.length}`;
+
+  if (!state.comments.length) {
+    list.innerHTML = `<div class="empty-hint">Chưa có bình luận nào. Dán link bài Thread ở trên hoặc bấm <b>+ Thêm bình luận</b>.</div>`;
+    return;
+  }
+
+  list.innerHTML = state.comments.map((c, idx) => {
+    const mediaHtml = (c.media && c.media.length) ? `
+      <div class="media-grid">
+        ${c.media.map((m, mIdx) =>
+          renderMediaCardHtml(
+            m,
+            `toggleCommentMedia(${idx}, ${mIdx})`,
+            `toggleCommentOcr(${idx}, ${mIdx}, this.checked)`,
+            `scanCommentOcr(${idx}, ${mIdx})`,
+            `updateCommentOcrText(${idx}, ${mIdx}, this.value)`,
+            `Ảnh BL`
+          )
+        ).join("")}
+      </div>
+    ` : "";
+
+    return `
+      <div class="comment-card ${c.enabled ? "" : "disabled"} ${c.is_subreply ? "subreply" : ""}">
+        <div class="comment-head">
+          <div class="row" style="gap:8px;">
+            <label class="toggle-label">
+              <input type="checkbox" ${c.enabled ? "checked" : ""} onchange="updateComment(${idx}, 'enabled', this.checked)" />
+              <span>${c.is_subreply ? "↪ Trả lời" : `🔥 Bình luận #${idx + 1}`}</span>
+            </label>
+            ${c.is_subreply && c.reply_to ? `<span class="pill-sub">@${escapeHtml(c.reply_to)}</span>` : ""}
+          </div>
+          <div class="row" style="gap:5px;">
+            <label class="toggle-label" style="font-size:11.5px;color:var(--muted);margin-right:4px;">
+              <input type="checkbox" ${c.is_subreply ? "checked" : ""} onchange="updateComment(${idx}, 'is_subreply', this.checked)" /> Trả lời
+            </label>
+            <button type="button" class="btn-secondary btn-sm" onclick="toggleCommentSpoken(${idx})">🤖 Lời AI đọc</button>
+            <button class="btn-secondary btn-sm" onclick="moveComment(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button class="btn-secondary btn-sm" onclick="moveComment(${idx}, 1)" ${idx === state.comments.length - 1 ? "disabled" : ""}>↓</button>
+            <button class="btn-danger btn-sm" onclick="removeComment(${idx})">Xoá</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Tên hiển thị</label>
+            <input type="text" value="${escapeHtml(c.display_name || c.author)}" oninput="updateComment(${idx}, 'display_name', this.value)" />
+          </div>
+          <div class="field">
+            <label>Username (@)</label>
+            <input type="text" value="${escapeHtml(c.author)}" oninput="updateComment(${idx}, 'author', this.value)" />
+          </div>
+          ${c.is_subreply ? `
+            <div class="field">
+              <label>Trả lời ai (@)</label>
+              <input type="text" value="${escapeHtml(c.reply_to || "")}" oninput="updateComment(${idx}, 'reply_to', this.value)" />
+            </div>
+          ` : ""}
+          <div class="field" style="max-width:95px;">
+            <label>Lượt thích</label>
+            <input type="number" min="0" value="${c.likes || 0}" oninput="updateComment(${idx}, 'likes', parseInt(this.value || '0', 10))" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Nội dung bình luận (hiển thị trên card)</label>
+          <textarea rows="2" oninput="updateComment(${idx}, 'text', this.value)">${escapeHtml(c.text)}</textarea>
+        </div>
+        ${c._showSpoken ? `
+          <div class="field" style="background:rgba(99,102,241,0.08);padding:8px;border-radius:9px;border:1px solid rgba(99,102,241,0.3);">
+            <div class="row" style="justify-content:space-between;">
+              <label style="color:#a5b4fc;">🤖 Đoạn AI sẽ đọc (tự dịch teencode, bạn có thể sửa riêng)</label>
+              <button type="button" class="btn-secondary btn-sm" onclick="autoTranslateComment(${idx})">✨ Dịch teencode</button>
+            </div>
+            <textarea rows="2" oninput="updateComment(${idx}, 'spoken_text', this.value)">${escapeHtml(c.spoken_text ?? c.text)}</textarea>
+          </div>
+        ` : ""}
+        ${mediaHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+window.toggleCommentSpoken = async (idx) => {
+  const c = state.comments[idx];
+  c._showSpoken = !c._showSpoken;
+  if (c._showSpoken && !c.spoken_text) {
+    await autoTranslateComment(idx, false);
+  }
+  renderComments();
+};
+
+window.autoTranslateComment = async (idx, rerender = true) => {
+  const c = state.comments[idx];
+  const res = await fetch("/api/preview-tts-text", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: c.text || "" }),
+  });
+  const data = await res.json();
+  c.spoken_text = data.spoken_text || c.text;
+  if (rerender) renderComments();
+};
+
+window.togglePostSpoken = async () => {
+  const wrap = el("postSpokenWrap");
+  const opening = wrap.style.display === "none";
+  wrap.style.display = opening ? "flex" : "none";
+  if (opening && !el("postSpokenText").value.trim()) {
+    await autoTranslatePost();
+  }
+};
+
+window.autoTranslatePost = async () => {
+  const res = await fetch("/api/preview-tts-text", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: el("postText").value || "" }),
+  });
+  const data = await res.json();
+  el("postSpokenText").value = data.spoken_text || el("postText").value;
+  el("postSpokenWrap").style.display = "flex";
+};
+
+window.updateComment = (idx, key, val) => {
+  state.comments[idx][key] = val;
+  if (key === "enabled" || key === "is_subreply") renderComments();
+};
+
+window.moveComment = (idx, delta) => {
+  const target = idx + delta;
+  if (target < 0 || target >= state.comments.length) return;
+  const tmp = state.comments[idx];
+  state.comments[idx] = state.comments[target];
+  state.comments[target] = tmp;
+  renderComments();
+};
+
+window.removeComment = (idx) => {
+  state.comments.splice(idx, 1);
+  renderComments();
+};
+
+function applyPostToUI(data) {
+  state.platform = data.platform || "threads";
+  state.post_id = data.post_id || "custom";
+  state.url = data.url || "";
+  state.avatar_url = data.avatar_url || "";
+  state.avatar_path = data.avatar_path || null;
+  state.replies_count = data.replies_count || 0;
+  state.media = data.media || [];
+  state.comments = data.comments || [];
+
+  el("platformTag").textContent = `${state.platform.toUpperCase()} • ${state.post_id}`;
+  el("postDisplayName").value = data.display_name || data.author || "";
+  el("postAuthor").value = data.author || "";
+  el("postLikes").value = data.likes || 0;
+  el("postVerified").checked = !!data.verified;
+  el("postText").value = data.text || "";
+  el("postSpokenText").value = data.spoken_text || "";
+
+  renderMediaGrid();
+  renderComments();
+}
+
+function populateAssetSelect(selectId, files, defaultFirstLabel, noneLabel) {
+  const sel = el(selectId);
+  const current = sel.value;
+  sel.innerHTML = `
+    <option value="random">${defaultFirstLabel}</option>
+    <option value="none">${noneLabel}</option>
+    ${files.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("")}
+  `;
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function populateLogos(files) {
+  const sel = el("logoFile");
+  const current = sel.value;
+  sel.innerHTML = `
+    <option value="">Không dùng logo</option>
+    ${files.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("")}
+  `;
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+  updateLogoPreview();
+}
+
+function renderHistory(outputs) {
+  const box = el("historyList");
+  if (!outputs.length) {
+    box.innerHTML = `<div style="font-size:12px;color:var(--muted);">Chưa có video nào trong output/</div>`;
+    return;
+  }
+  box.innerHTML = outputs.map(o => `
+    <div class="history-item" onclick="playVideo('${escapeHtml(o.url)}', '${escapeHtml(o.name)}')">
+      <span class="history-name">▶ ${escapeHtml(o.name)}</span>
+      <span style="color:var(--muted);flex-shrink:0;">${o.size_mb} MB</span>
+    </div>
+  `).join("");
+}
+
+window.playVideo = (url, name) => {
+  el("videoBox").innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
+  const dl = el("downloadLink");
+  dl.href = url;
+  dl.download = name || "thread_video.mp4";
+  dl.style.display = "inline";
+};
+
+function pctToRateStr(id, fallback = 8) {
+  const n = parseInt(el(id).value, 10);
+  const val = Number.isFinite(n) ? Math.max(-35, Math.min(60, n)) : fallback;
+  return val >= 0 ? `+${val}%` : `${val}%`;
+}
+
+function rateStrToPct(rateStr, fallback = 8) {
+  const n = parseInt(String(rateStr || "").replace("%", ""), 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function collectSettings() {
+  return {
+    theme: el("themeSelect").value,
+    include_subtitles: el("subtitlesCheck").checked,
+    post_voice: el("postVoice").value,
+    post_rate: pctToRateStr("postRatePct", 8),
+    comment_voice: el("commentVoice").value,
+    comment_rate: pctToRateStr("commentRatePct", 10),
+    announce_comment: el("announceLabelCheck").checked || el("announceAuthorCheck").checked,
+    announce_label: el("announceLabelCheck").checked,
+    announce_author: el("announceAuthorCheck").checked,
+    comment_intro_template: el("commentIntroTpl").value,
+    subreply_intro_template: el("subreplyIntroTpl").value,
+    bg_mode: el("bgMode").value,
+    bg_source_start: parseFloat(el("bgSourceStart").value || "0") || 0,
+    bg_clip_start: optNum("bgClipStart"),
+    bg_clip_end: optNum("bgClipEnd"),
+    music_mode: el("musicMode").value,
+    music_volume: parseInt(el("musicVol").value, 10) / 100,
+    music_source_start: parseFloat(el("musicSourceStart").value || "0") || 0,
+    music_clip_start: optNum("musicClipStart"),
+    music_clip_end: optNum("musicClipEnd"),
+    creator_tag: el("creatorTag").value,
+    logo_file: el("logoFile").value,
+    show_watermark: el("showWatermark").checked,
+    watermark_corner: el("watermarkCorner").value,
+    outro_enabled: el("outroEnabled").checked,
+    outro_text: el("outroText").value,
+    outro_voice: el("outroVoice").value,
+    outro_rate: pctToRateStr("outroRatePct", 8),
+    segment_gap_sec: parseFloat(el("segmentGapSec").value || "0.28") || 0.28,
+    min_image_display_sec: parseFloat(el("minImageSec").value || "0") || 0,
+    show_image_card_info: el("showImageInfoCheck").checked,
+    read_image_comment: el("readImageCommentCheck").checked,
+    sfx_enabled: el("sfxEnabledCheck").checked,
+    render_preset: el("renderPreset").value,
+    card_position: el("cardPosition").value,
+    subtitle_style: el("subtitleStyle").value,
+    background_dim: parseInt(el("bgDim").value, 10) / 100,
+    gemini_api_key: el("geminiApiKey").value.trim(),
+  };
+}
+
+async function initApp() {
+  const res = await fetch("/api/init");
+  const data = await res.json();
+  const c = data.config;
+
+  populateAssetSelect("bgMode", data.backgrounds, "Ngẫu nhiên từ backgrounds/", "Nền tối tối giản (không video)");
+  populateAssetSelect("musicMode", data.music, "Ngẫu nhiên từ music/", "Không dùng nhạc nền");
+  populateLogos(data.logos || []);
+  renderHistory(data.outputs);
+
+  el("themeSelect").value = c.theme || "dark";
+  el("subtitlesCheck").checked = !!c.include_subtitles;
+  el("announceLabelCheck").checked = c.announce_label !== undefined ? !!c.announce_label : !!c.announce_comment;
+  el("announceAuthorCheck").checked = c.announce_author !== undefined ? !!c.announce_author : !!c.announce_comment;
+  el("commentIntroTpl").value = c.comment_intro_template || "Bình luận nổi bật từ {author}:";
+  el("subreplyIntroTpl").value = c.subreply_intro_template || "{author} trả lời {reply_to}:";
+  updateAnnounceUI();
+  el("postVoice").value = c.post_voice;
+  el("postRatePct").value = rateStrToPct(c.post_rate, 8);
+  el("commentVoice").value = c.comment_voice;
+  el("commentRatePct").value = rateStrToPct(c.comment_rate, 10);
+
+  const volPct = Math.round((c.music_volume ?? 0.1) * 100);
+  el("musicVol").value = volPct;
+  el("musicVolLabel").textContent = `${volPct}%`;
+
+  el("creatorTag").value = c.creator_tag || "";
+  if ([...el("logoFile").options].some(o => o.value === c.logo_file)) {
+    el("logoFile").value = c.logo_file || "";
+  }
+  updateLogoPreview();
+  el("showWatermark").checked = !!c.show_watermark;
+  el("watermarkCorner").value = c.watermark_corner || "top-right";
+  el("outroEnabled").checked = !!c.outro_enabled;
+  el("outroText").value = c.outro_text || "Mọi người thấy hay cho mình xin 1 follow và 1 tim nhé!";
+  el("outroVoice").value = c.outro_voice || c.post_voice;
+  el("outroRatePct").value = rateStrToPct(c.outro_rate || c.post_rate, 8);
+  el("segmentGapSec").value = c.segment_gap_sec ?? 0.28;
+  el("minImageSec").value = c.min_image_display_sec ?? 0;
+  el("showImageInfoCheck").checked = c.show_image_card_info !== undefined ? !!c.show_image_card_info : true;
+  el("readImageCommentCheck").checked = c.read_image_comment !== undefined ? !!c.read_image_comment : true;
+  el("sfxEnabledCheck").checked = c.sfx_enabled !== undefined ? !!c.sfx_enabled : true;
+  el("renderPreset").value = c.render_preset || "balanced_1080p";
+  el("cardPosition").value = c.card_position || "center_up";
+  el("subtitleStyle").value = c.subtitle_style || "white_bold";
+  const dimPct = Math.round((c.background_dim ?? 0.35) * 100);
+  el("bgDim").value = dimPct;
+  el("bgDimLabel").textContent = `${dimPct}%`;
+  el("geminiApiKey").value = c.gemini_api_key || "";
+
+  if ([...el("bgMode").options].some(o => o.value === c.bg_mode)) el("bgMode").value = c.bg_mode;
+  el("bgSourceStart").value = c.bg_source_start ?? 0;
+  el("bgClipStart").value = c.bg_clip_start ?? "";
+  el("bgClipEnd").value = c.bg_clip_end ?? "";
+
+  if ([...el("musicMode").options].some(o => o.value === c.music_mode)) el("musicMode").value = c.music_mode;
+  el("musicSourceStart").value = c.music_source_start ?? 0;
+  el("musicClipStart").value = c.music_clip_start ?? "";
+  el("musicClipEnd").value = c.music_clip_end ?? "";
+}
+
+function updateAnnounceUI() {
+  const lbl = el("announceLabelCheck").checked;
+  const auth = el("announceAuthorCheck").checked;
+  el("announceTemplatesBox").style.display = (lbl && auth) ? "flex" : "none";
+  const prev = el("announcePreview");
+  if (!lbl && !auth) {
+    prev.textContent = "👉 AI sẽ đọc thẳng nội dung bình luận / trả lời luôn.";
+  } else if (lbl && !auth) {
+    prev.textContent = "👉 Mẫu đọc: \"Bình luận nổi bật: ...\" / \"Bình luận trả lời: ...\"";
+  } else if (!lbl && auth) {
+    prev.textContent = "👉 Mẫu đọc: \"Minh nói: ...\" (chỉ đọc tên, bỏ chữ Bình luận nổi bật / Trả lời)";
+  } else {
+    const cTpl = (el("commentIntroTpl").value || "Bình luận nổi bật từ {author}:").replace("{author}", "Minh");
+    const rTpl = (el("subreplyIntroTpl").value || "{author} trả lời {reply_to}:").replace("{author}", "Lan").replace("{reply_to}", "Minh");
+    prev.textContent = `👉 Mẫu đọc: "${cTpl} ..." / "${rTpl} ..."`;
+  }
+}
+
+el("musicVol").addEventListener("input", (e) => {
+  el("musicVolLabel").textContent = `${e.target.value}%`;
+});
+el("bgDim").addEventListener("input", (e) => {
+  el("bgDimLabel").textContent = `${e.target.value}%`;
+});
+el("logoFile").addEventListener("change", updateLogoPreview);
+el("announceLabelCheck").addEventListener("change", updateAnnounceUI);
+el("announceAuthorCheck").addEventListener("change", updateAnnounceUI);
+el("commentIntroTpl").addEventListener("input", updateAnnounceUI);
+el("subreplyIntroTpl").addEventListener("input", updateAnnounceUI);
+
+el("savePrefsBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/save-prefs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(collectSettings()),
+  });
+  const data = await res.json();
+  showToast("💾 " + (data.message || "Đã lưu!"));
+});
+
+el("addCommentBtn").addEventListener("click", () => {
+  state.comments.push({
+    author: `user_${state.comments.length + 1}`,
+    display_name: `Người dùng ${state.comments.length + 1}`,
+    text: "",
+    likes: 100,
+    is_subreply: false,
+    reply_to: "",
+    enabled: true,
+    media: [],
+  });
+  renderComments();
+});
+
+el("sampleBtn").addEventListener("click", () => {
+  applyPostToUI({
+    platform: "threads",
+    post_id: "sample_demo",
+    author: "minh.dev",
+    display_name: "Minh Developer",
+    verified: true,
+    likes: 15200,
+    replies_count: 420,
+    text: "Mọi người thấy sao khi tự động hoá làm video từ mấy bài Threads hot? Chỉnh sửa lại câu chữ ở đây xong bấm 1 nút là ra clip 9:16 luôn!",
+    media: [],
+    comments: [
+      { author: "linh.chill", display_name: "Linh Chill", text: "Quá tiện luôn á, đỡ phải tự cap màn hình rồi lồng tiếng từng đoạn.", likes: 3200, is_subreply: false, reply_to: "", enabled: true, media: [] },
+      { author: "nam.review", display_name: "Nam Review", text: "Chuẩn luôn, thêm cả đoạn trả lời bình luận nghe cuốn như đang hóng drama!", likes: 980, is_subreply: true, reply_to: "linh.chill", enabled: true, media: [] },
+      { author: "tuan.creator", display_name: "Tuấn Creator", text: "Nhớ gắn thêm tag Cre với đoạn outro kêu gọi follow ở cuối clip nữa nhé.", likes: 1850, is_subreply: false, reply_to: "", enabled: true, media: [] },
+    ],
+  });
+  showToast("Đã tải bài mẫu — bạn thử sửa chữ rồi bấm Tạo Video nhé!");
+});
+
+el("fetchBtn").addEventListener("click", async () => {
+  const url = el("urlInput").value.trim();
+  if (!url) {
+    showToast("Hãy dán link bài Thread vào ô trên trước nhé!");
+    return;
+  }
+  const btn = el("fetchBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang lấy dữ liệu...";
+  try {
+    const maxComments = parseInt(el("maxCommentsInput").value || "12", 10);
+    const res = await fetch("/api/fetch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, max_comments: maxComments }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Không lấy được bài viết");
+    applyPostToUI(data);
+    showToast(`Đã lấy bài viết + ${data.comments.length} bình luận!`);
+  } catch (err) {
+    showToast("Lỗi: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Lấy bài & Bình luận";
+  }
+});
+
+el("renderBtn").addEventListener("click", async () => {
+  const postText = el("postText").value.trim();
+  if (!postText && !state.media.some(m => m.enabled)) {
+    showToast("Bài viết đang trống! Hãy lấy bài hoặc nhập nội dung.");
+    return;
+  }
+  const btn = el("renderBtn");
+  btn.disabled = true;
+  const pWrap = el("progressWrap");
+  pWrap.classList.add("active");
+  el("barFill").style.width = "8%";
+  el("statusMsg").textContent = "Đang gửi yêu cầu render...";
+
+  const payload = {
+    platform: state.platform,
+    post_id: state.post_id,
+    url: state.url,
+    author: el("postAuthor").value.trim() || "threads_user",
+    display_name: el("postDisplayName").value.trim(),
+    avatar_url: state.avatar_url,
+    avatar_path: state.avatar_path,
+    text: postText,
+    spoken_text: el("postSpokenText").value.trim() || null,
+    likes: parseInt(el("postLikes").value || "0", 10),
+    replies_count: state.replies_count,
+    verified: el("postVerified").checked,
+    media: state.media,
+    comments: state.comments,
+    settings: collectSettings(),
+  };
+
+  try {
+    const res = await fetch("/api/render", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const { job_id } = await res.json();
+
+    const timer = setInterval(async () => {
+      const jr = await fetch(`/api/jobs/${job_id}`);
+      const job = await jr.json();
+      el("barFill").style.width = `${job.progress}%`;
+      el("statusMsg").textContent = job.message;
+      if (job.status === "done") {
+        clearInterval(timer);
+        btn.disabled = false;
+        playVideo(job.video_url, job.filename);
+        showToast("🎉 Tạo video hoàn tất!");
+        const rInit = await fetch("/api/init");
+        const dInit = await rInit.json();
+        renderHistory(dInit.outputs);
+      } else if (job.status === "error") {
+        clearInterval(timer);
+        btn.disabled = false;
+        showToast(job.message);
+      }
+    }, 700);
+  } catch (err) {
+    btn.disabled = false;
+    el("statusMsg").textContent = "Lỗi: " + err.message;
+  }
+});
+
+async function handleUpload(kind, fileInput, onSuccess) {
+  const file = fileInput.files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append("file", file);
+  const res = await fetch(`/api/upload/${kind}`, { method: "POST", body: fd });
+  const data = await res.json();
+  if (!res.ok) {
+    showToast("Upload lỗi: " + (data.detail || ""));
+    return;
+  }
+  onSuccess(data);
+  showToast(`Đã tải lên ${data.filename}`);
+  fileInput.value = "";
+}
+
+el("bgUploadBtn").addEventListener("click", () => el("bgUploadInput").click());
+el("bgUploadInput").addEventListener("change", (e) =>
+  handleUpload("background", e.target, (data) => {
+    populateAssetSelect("bgMode", data.files, "Ngẫu nhiên từ backgrounds/", "Nền tối tối giản (không video)");
+    el("bgMode").value = data.filename;
+  })
+);
+
+el("musicUploadBtn").addEventListener("click", () => el("musicUploadInput").click());
+el("musicUploadInput").addEventListener("change", (e) =>
+  handleUpload("music", e.target, (data) => {
+    populateAssetSelect("musicMode", data.files, "Ngẫu nhiên từ music/", "Không dùng nhạc nền");
+    el("musicMode").value = data.filename;
+  })
+);
+
+el("logoUploadBtn").addEventListener("click", () => el("logoUploadInput").click());
+el("logoUploadInput").addEventListener("change", (e) =>
+  handleUpload("logo", e.target, (data) => {
+    populateLogos(data.files);
+    el("logoFile").value = data.filename;
+    updateLogoPreview();
+  })
+);
+
+el("openOutBtn").addEventListener("click", async () => {
+  await fetch("/api/open-output", { method: "POST" });
+});
+
+el("loginBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/login-threads", { method: "POST" });
+  const data = await res.json();
+  showToast(data.message);
+});
+
+el("installDepsBtn").addEventListener("click", async () => {
+  const btn = el("installDepsBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang cài...";
+  showToast("📦 Đang cài đặt/kiểm tra các gói tài nguyên...");
+  try {
+    const res = await fetch("/api/install-deps", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Lỗi cài đặt");
+    showToast("✓ " + data.message);
+  } catch (err) {
+    showToast("Lỗi: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "📦 Cài gói";
+  }
+});
+
+initApp();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Dán link các bài Thread (Meta Threads hoặc Reddit) vào đây, mỗi dòng 1 link.
+# Các dòng bắt đầu bằng # sẽ bị bỏ qua.
+# Ví dụ:
+# https://www.threads.net/@username/post/XXXXXXXXX
+# https://www.reddit.com/r/VietNam/comments/xxxxxxx/...

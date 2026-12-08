@@ -1,0 +1,21 @@
+============================================================
+  THREADS TOOL - OPEN SOURCE STUDIO (9:16 AUTO VIDEO)
+============================================================
+
+Tac gia / Phat trien: minhbach209
+GitHub Ma nguon mo  : https://github.com/minhbach209
+
+Cam on ban da su dung Threads Tool!
+Day la phan mem ma nguon mo mien phi giup tu dong hoa viec
+bien link bai Threads / Reddit thanh video doc 9:16:
+
+- Tu dong lay noi dung bai viet, anh goc, binh luan hot &
+  chuoi binh luan tra loi.
+- Cho phep sua truc tiep chu tren card va loi AI doc rieng
+  (ho tro tu dich teencode, quet chu trong anh OCR).
+- Tich hop san FFmpeg, Edge-TTS & Google TTS (gTTS), khong can
+  cai dat them Python hay cong cu ngoai.
+- Tuong thich Windows 10 / 11 (khong can quyen Administrator).
+
+Bam "Next" de tiep tuc cai dat vao may cua ban!
+============================================================

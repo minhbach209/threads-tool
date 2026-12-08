@@ -1,0 +1,41 @@
+# Cấu hình Tool Thread Video (9:16 TikTok / Reels / Shorts)
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  theme: "dark"              # "dark" (nền thẻ tối sang) hoặc "light" (nền thẻ sáng kiểu Threads)
+  background_dim: 0.35       # Làm tối nhẹ video nền (0.0 - 0.8) để card nổi bật hơn
+  music_volume: 0.10         # Âm lượng nhạc nền nếu có file .mp3 trong thư mục music/
+  include_subtitles: true    # Hiện phụ đề đồng bộ giọng đọc ở phía dưới card
+
+tts:
+  # Giọng đọc bài viết chính (Edge-TTS miễn phí, hỗ trợ tiếng Việt rất tự nhiên)
+  post_voice: "vi-VN-NamMinhNeural"
+  post_rate: "+8%"
+
+  # Giọng đọc bình luận hot (tách giọng khác để tạo cảm giác hội thoại)
+  comment_voice: "vi-VN-HoaiMyNeural"
+  comment_rate: "+10%"
+
+  # Có đọc từ "Bình luận nổi bật / Trả lời" và tên người bình luận hay không
+  announce_comment: true
+  announce_label: true
+  announce_author: true
+  comment_intro_template: "Bình luận nổi bật từ {author}:"
+  subreply_intro_template: "{author} trả lời {reply_to}:"
+
+scraper:
+  max_comments: 12           # Số lượng bình luận hot tối đa lấy vào video (gồm cả trả lời hay)
+  min_comment_length: 8      # Bỏ qua bình luận quá ngắn (vd: ".", "haha")
+  sort_comments_by: "likes"  # "likes" (nhiều tim nhất) hoặc "order" (theo thứ tự hiển thị)
+  headless: true             # Đặt false nếu muốn nhìn trình duyệt chạy hoặc debug
+  timeout_seconds: 35
+
+paths:
+  links_file: "links.txt"
+  backgrounds_dir: "backgrounds"
+  music_dir: "music"
+  output_dir: "output"
+  cache_dir: "cache"
+  browser_profile_dir: ".browser_profile"
