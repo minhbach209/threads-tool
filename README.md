@@ -50,4 +50,5 @@ App tự động biến **link bài Thread hot** (Meta Threads, Reddit, dễ m�
 - `video.include_subtitles`: `true` / `false`
 - `tts.post_voice` & `tts.comment_voice`: đổi giọng đọc Nam/Nữ (`vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`)
 - `scraper.max_comments`: số bình luận hot tối đa cho mỗi video
+- Preview -
 <img width="1351" height="701" alt="image" src="https://github.com/user-attachments/assets/77c4048f-f27a-4a82-999b-8c1d61fbfbc4" />
